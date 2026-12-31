@@ -1,3 +1,2 @@
-streamlit
-pandas
-altair
+streamlit==1.67.0
+tzdata>=2025.2

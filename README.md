@@ -1,147 +1,83 @@
-# 🥖 Padaria Café em Família — Sistema de Gestão
+# Café em Família | Gestão de padaria
 
-Sistema web de gestão para padaria que controla **pedidos** (quantos entraram e quantos saíram) e **estoque** (entradas e saídas de produtos), com um painel de indicadores e gráficos.
+Como evitar que dois atendentes vendam o último croissant? O **Café em Família** reserva as unidades quando o pedido entra e só dá baixa no estoque quando o cliente recebe a compra. O painel acompanha a operação do balcão e mostra quanto foi efetivamente entregue no dia.
 
-Projeto acadêmico do curso de Sistemas de Informação (UNINASSAU).
+Projeto acadêmico de **Odenir Soares** · Sistemas de Informação, UNINASSAU · [GitHub](https://github.com/odenirs) · [LinkedIn](https://www.linkedin.com/in/odenir-soares-b147b4289/)
 
-> 🔗 **Demonstração online:** _cole aqui o link do app (`https://...streamlit.app`)_
+[**Abrir a demonstração interativa**](https://padariacafefamilia.streamlit.app/) · Dados fictícios, sem cadastro.
 
----
+![Painel com faturamento por período, produtos mais vendidos e pedidos recentes](docs/painel.png)
 
-## ✨ Funcionalidades
+[Catálogo](docs/catalogo.png) · [Novo pedido](docs/pedido.png) · [Quadro de produção](docs/producao.png) · [Versão para celular](docs/celular.png)
 
-### 📊 Painel
-- Indicadores: pedidos recebidos hoje, entregues hoje, em aberto e faturamento
-- Pedidos recebidos x entregues por dia
-- Entradas x saídas de estoque por dia
-- Pedidos por status (gráfico de rosca) e últimos pedidos
-- Ranking dos produtos mais vendidos
-- Estoque atual por produto, com alerta de estoque baixo
+## Experimente em um minuto
 
-### 🍞 Produtos
-- Cadastro com nome, preço, estoque inicial e estoque mínimo
-- Catálogo em cartões, com ícone automático pelo nome do produto
-- Impede produtos com nome repetido
+A demonstração abre com 60 dias de dados fictícios. Cada visitante recebe uma cópia independente. Para recomeçar, use **Modo demonstração → Reiniciar demonstração**.
 
-### 🧾 Novo pedido
-- Cliente, telefone e quantidade de cada item
-- Total calculado em tempo real
-- Reaproveita clientes já cadastrados
+1. No painel, veja o faturamento de hoje. Em **Novo pedido**, informe um nome fictício e adicione dois croissants de R$ 9,50.
+2. Abra **Estoque**. A reserva reduz o saldo disponível de croissants em duas unidades. O saldo físico permanece o mesmo.
+3. Em **Pedidos → Produção**, abra o pedido e avance de **Recebido** até **Pronto**. Confirme a entrega.
+4. Confira o acréscimo de **R$ 19,00** no painel e a saída de duas unidades em **Estoque → Histórico**. O pedido entregue fica bloqueado para novas baixas.
+5. Em **Relatórios**, compare os últimos 7, 14 ou 30 dias com o período anterior. Exporte o CSV para analisar as vendas no Excel ou Power BI.
 
-### 📦 Pedidos
-- Quadro por colunas: recebido → em produção → pronto → entregue
-- Tabela completa com total por pedido
-- Atualização de status (também permite cancelar)
+## Decisões de implementação
 
-### 🏬 Estoque
-- Quantidade atual de cada produto, com barra de nível
-- Registro de entradas (produção ou compra)
-- Histórico de movimentações com data, tipo, quantidade e origem
+| Problema | Solução |
+| --- | --- |
+| Duas compras disputam a última unidade | O SQLite reserva a escrita com `BEGIN IMMEDIATE` antes de verificar o saldo. O segundo pedido é reavaliado após o primeiro. |
+| Um item está indisponível na entrega | Uma transação inclui todas as baixas, o histórico e a troca de status. Se uma baixa falhar, o pedido continua pronto e nenhum item sai. |
+| Um produto muda de preço | O servidor verifica o preço e salva o valor unitário no pedido. Os totais usam centavos inteiros. |
+| O pedido atravessa a meia-noite | Recebimentos usam a data de criação. Entregas e receita usam a data de entrega, no horário de Recife. |
+| Alguém cancela uma encomenda | O sistema libera a reserva sem lançar uma saída. Pedidos cancelados e entregues são definitivos. |
 
----
+**Indicadores.** O ticket médio divide o faturamento pelas entregas. O painel compara o movimento acumulado de hoje com o dia anterior completo. O ranking soma as unidades entregues no período selecionado. O alerta aparece quando o saldo físico menos as reservas é menor ou igual ao estoque mínimo.
 
-## 📏 Regras de negócio
-1. Ao marcar um pedido como **entregue**, o sistema dá baixa automática no estoque e registra a saída no histórico.
-2. Um pedido entregue **não pode mudar de status** (evita baixa duplicada).
-3. Pedidos cancelados não alteram o estoque.
-4. O **faturamento** soma apenas pedidos entregues.
-5. O **estoque inicial** informado no cadastro entra no histórico como uma movimentação de entrada.
-6. Há alerta de **estoque baixo** quando o estoque atual é menor ou igual ao mínimo.
+## Arquitetura
 
----
+- [app.py](app.py) conecta o componente React ao Streamlit, seleciona o banco e processa as ações da sessão.
+- [padaria/loja.py](padaria/loja.py) concentra a validação no servidor, as consultas SQL, a migração e as transações.
+- [padaria/demo.py](padaria/demo.py) gera o cenário fictício com produtos, clientes, itens e movimentações.
+- [ui/](ui/) contém a interface em React e TypeScript, os gráficos SVG, o cálculo dos indicadores e a exportação CSV.
+- [dist/](dist/) inclui o componente compilado, as imagens e a fonte Manrope. A aplicação funciona sem um servidor Node adicional.
 
-## 🛠️ Tecnologias
+## Executar
 
-| Tecnologia | Uso |
-|---|---|
-| Python | Lógica do sistema |
-| Streamlit | Interface web |
-| SQLite | Banco de dados (arquivo `padaria.db`, criado automaticamente) |
-| Pandas | Leitura e organização dos dados |
-| Altair | Gráficos |
-| HTML e CSS | Visual personalizado (cartões, quadro de pedidos, animações) |
-
----
-
-## 🗄️ Modelo de dados
-
-- `produtos` — id, nome, preço, estoque atual, estoque mínimo
-- `clientes` — id, nome, telefone
-- `pedidos` — id, cliente, data, status
-- `itens_pedido` — pedido, produto, quantidade, preço unitário
-- `movimentacao_estoque` — produto, tipo (entrada ou saída), quantidade, data, origem
-
----
-
-## 🚀 Como executar
-
-Requisito: Python 3.10 ou superior.
+Use Python 3.11 ou posterior com suporte a `sqlite3.Connection.serialize` e `deserialize`. O ambiente local de teste usa Python 3.14.
 
 ```bash
-# 1. Clonar o repositório
-git clone https://github.com/odenirs/padaria.git
-cd padaria
+python -m venv .venv
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+# Linux ou macOS
+# source .venv/bin/activate
 
-# 2. Instalar as dependências
-pip install -r requirements.txt
-
-# 3. Rodar o sistema
-py -m streamlit run app.py
+python -m pip install -r requirements.txt
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-> No Windows, use `py -m streamlit run app.py`. Em Linux ou macOS: `python3 -m streamlit run app.py`.
+Acesse [localhost:8501](http://localhost:8501). No Windows, com as dependências instaladas, também é possível abrir [Abrir padaria.cmd](Abrir%20padaria.cmd).
 
-O sistema abre no navegador em `http://localhost:8501`. O banco `padaria.db` é criado automaticamente na primeira execução.
+### Dados persistentes
 
----
+Sem a variável `PADARIA_DB`, o sistema usa um SQLite em memória por sessão. Recarregar a página reinicia a experiência. A demonstração aceita apenas dados de exemplo por convenção. Evite inserir contatos reais.
 
-## 📁 Estrutura
+Para testar persistência em uma máquina local, defina um caminho antes de iniciar o servidor. No PowerShell, use `$env:PADARIA_DB = "padaria-local.db"`. Um novo banco começa vazio. Para testar a migração da primeira versão, use uma **cópia** do arquivo antigo. A rotina adiciona categoria, imagem e data de entrega. Nas vendas antigas, procura a última baixa vinculada ao pedido e usa a data de criação quando o registro está ausente.
 
-```
-padaria/
-├── app.py             # Aplicação completa (banco, regras e interface)
-├── requirements.txt   # Dependências
-├── .gitignore         # Ignora o banco local e arquivos temporários
-└── README.md
-```
+O projeto foi dimensionado para demonstrações e bases pequenas. A interface recebe o conjunto completo de dados a cada atualização. Não há autenticação nem perfis de usuário. Mantenha o banco persistente restrito a um ambiente local confiável.
 
-O arquivo `padaria.db` não é versionado: cada pessoa trabalha com seu próprio banco local.
-
----
-
-## 🤝 Como colaborar
+## Desenvolvimento e testes
 
 ```bash
-git pull                      # antes de começar
-# ... faça suas alterações ...
-git add .
-git commit -m "descrição do que mudou"
-git push
+python -m unittest discover -s tests -v
+npm ci
+npm run build
+npm run test:ui
 ```
 
-Como o código está concentrado em um único arquivo, combinem quem edita cada parte para evitar conflitos.
+O primeiro comando executa os testes de domínio em bancos temporários. Para alterar a interface, use Node.js 22 ou 24. O build verifica os tipos e gera os arquivos de `dist/`. Para o teste de navegador, inicie a demonstração na porta 8517 com `python -m streamlit run app.py --server.port 8517 --server.address 127.0.0.1` ou configure `APP_URL`. O teste usa Playwright com o Chrome instalado e confere se a demonstração está ativa antes de criar registros.
 
----
+Na hospedagem Streamlit, a entrada é `app.py`. Inclua os arquivos de `dist/` e deixe `PADARIA_DB` sem definição para manter a demonstração isolada por visitante.
 
-## ⚠️ Limitações e melhorias futuras
+### Créditos
 
-**Limitações atuais**
-- Banco local, sem acesso simultâneo de vários usuários
-- Sem login ou controle de perfis
-- Não é possível editar ou excluir produtos e pedidos
-- Não impede entregar um pedido sem estoque suficiente
-- Na hospedagem gratuita (Streamlit Community Cloud) os dados do SQLite podem ser perdidos quando o app reinicia
-
-**Ideias de evolução**
-- Login e perfis de acesso
-- Edição e exclusão de produtos e pedidos
-- Validação de estoque antes da entrega
-- Exportação de relatórios para Excel
-- Banco de dados online (PostgreSQL ou similar)
-- Integração com Power BI
-
----
-
-## 👥 Autor
-
-- Odenir de vasconcelos — [GitHub](https://github.com/odenirs) · [LinkedIn](https://www.linkedin.com/in/SEU-USUARIO) · [E-mail](https://mail.google.com/mail/?view=cm&to=odenirsoarestech@gmail.com)
+A interface usa ícones Lucide e a fonte [Manrope](ui/assets/Manrope-LICENSE.txt). A ilustração da loja e as imagens dos produtos foram geradas com IA para esta demonstração.
