@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
 
 const browser = await chromium.launch({ channel: process.env.BROWSER || 'chrome', headless: true })
-const page = await browser.newPage({ viewport: { width: 1440, height: 1110 } })
-page.setDefaultTimeout(9000)
+const context = await browser.newContext({ viewport: { width: 1440, height: 1110 } })
+const page = await context.newPage()
+page.setDefaultTimeout(16000)
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 const button = (name) => page.getByRole('button', { name, exact: true })
@@ -80,6 +81,13 @@ try {
   assert.ok((await order.innerText()).includes('Entregue'))
   await tab('Visão geral')
   assert.equal(await amount(), before + 1200)
+  const independent = await context.newPage()
+  await independent.goto(page.url())
+  await independent.getByText('Modo demonstração').waitFor()
+  const other = await independent.locator('.metric strong').first().innerText()
+  assert.equal(Number(other.replace(/\D/g, '')), before)
+  await independent.close()
+  console.log('OK: duas abas independentes')
   console.log('OK: produção, entrega e receita')
   await tab('Estoque')
   const stock = page.locator('tbody tr').filter({ hasText: 'Pão de teste' })

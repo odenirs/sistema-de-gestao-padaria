@@ -4,7 +4,7 @@ Como evitar que dois atendentes vendam o último croissant? O **Café em Famíli
 
 Projeto acadêmico de **Odenir Soares** · Sistemas de Informação, UNINASSAU · [GitHub](https://github.com/odenirs) · [LinkedIn](https://www.linkedin.com/in/odenir-soares-b147b4289/)
 
-[**Abrir a demonstração interativa**](https://padariacafefamilia.streamlit.app/) · Dados fictícios, sem cadastro.
+[**Abrir a demonstração interativa**](https://odenirsoaresportfolio.vercel.app/padaria/) · Dados fictícios, sem cadastro.
 
 ![Painel com faturamento por período, produtos mais vendidos e pedidos recentes](docs/painel.png)
 
@@ -76,7 +76,13 @@ npm run test:ui
 
 O primeiro comando executa os testes de domínio em bancos temporários. Para alterar a interface, use Node.js 22 ou 24. O build verifica os tipos e gera os arquivos de `dist/`. Para o teste de navegador, inicie a demonstração na porta 8517 com `python -m streamlit run app.py --server.port 8517 --server.address 127.0.0.1` ou configure `APP_URL`. O teste usa Playwright com o Chrome instalado e confere se a demonstração está ativa antes de criar registros.
 
-Na hospedagem Streamlit, a entrada é `app.py`. Inclua os arquivos de `dist/` e deixe `PADARIA_DB` sem definição para manter a demonstração isolada por visitante.
+## Demonstração na Vercel
+
+A versão pública fica em [odenirsoaresportfolio.vercel.app/padaria/](https://odenirsoaresportfolio.vercel.app/padaria/). O mesmo componente React funciona com dois pontos de entrada. O Streamlit atende à execução local. Na Vercel, [web/demo.js](web/demo.js) chama a [função Python](api/cafe.py), que executa as regras da padaria em SQLite na memória.
+
+Cada aba mantém as ações da sua sessão e as envia à função em cada alteração. O servidor valida e reaplica as ações sobre a base fictícia. Nenhum arquivo de banco do visitante é carregado. O limite é de 120 operações por sessão ou 128 KiB por requisição. Recarregue a página para começar novamente. Use apenas nomes e telefones fictícios.
+
+Depois de compilar a interface, execute `python exportar.py ../site-portfolio` com o caminho da cópia local do portfólio. O script atualiza os arquivos da demonstração em `public/padaria/`, `api/cafe.py` e no pacote `padaria/`. Revise as mudanças antes do commit.
 
 ### Créditos
 

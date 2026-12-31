@@ -392,7 +392,7 @@ function About() {
       ) : (
         <p>As alterações são salvas no banco local configurado.</p>
       )}
-      <p>Python, Streamlit, SQLite, React e TypeScript.</p>
+      <p>Python, SQLite, React e TypeScript.</p>
       <div className="between">
         <a
           className="link"

@@ -22,11 +22,11 @@ NOMES = ("Mariana Costa", "João Pereira", "Camila Santos", "Rafael Lima", "Beat
          "Pedro Barros", "Larissa Ferreira", "Amanda Leal", "Thiago Santos", "Felipe Oliveira")
 
 
-def exemplo():
+def exemplo(instante=None):
     db = conectar()
     inicializar(db)
     rnd = Random(72)
-    fim = datetime.fromisoformat(agora())
+    fim = datetime.fromisoformat(instante or agora())
     quantidades = [18, 26, 20, 27, 24, 22, 28, 20, 31, 24, 37, 29, 34, 39]
     vendas = []
     saldos = [p[3] for p in CATALOGO]
