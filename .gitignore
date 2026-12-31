@@ -7,3 +7,8 @@ node_modules/
 .streamlit/secrets.toml
 .local/
 *.log
+.vercel
+.env*
+dist/index.html
+dist/demo.js
+dist/Manrope-LICENSE.txt
