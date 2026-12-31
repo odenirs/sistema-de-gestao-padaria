@@ -4,7 +4,7 @@ Como evitar que dois atendentes vendam o último croissant? O **Café em Famíli
 
 Projeto acadêmico de **Odenir Soares** · Sistemas de Informação, UNINASSAU · [GitHub](https://github.com/odenirs) · [LinkedIn](https://www.linkedin.com/in/odenir-soares-b147b4289/)
 
-[**Abrir a demonstração interativa**](https://odenirsoaresportfolio.vercel.app/padaria/) · Dados fictícios, sem cadastro.
+[**Abrir a demonstração interativa**](https://cafeemfamilia.vercel.app/) · Dados fictícios, sem cadastro.
 
 ![Painel com faturamento por período, produtos mais vendidos e pedidos recentes](docs/painel.png)
 
@@ -78,11 +78,11 @@ O primeiro comando executa os testes de domínio em bancos temporários. Para al
 
 ## Demonstração na Vercel
 
-A versão pública fica em [odenirsoaresportfolio.vercel.app/padaria/](https://odenirsoaresportfolio.vercel.app/padaria/). O mesmo componente React funciona com dois pontos de entrada. O Streamlit atende à execução local. Na Vercel, [web/demo.js](web/demo.js) chama a [função Python](api/cafe.py), que executa as regras da padaria em SQLite na memória.
+A versão pública fica em [cafeemfamilia.vercel.app/](https://cafeemfamilia.vercel.app/). O mesmo componente React funciona com dois pontos de entrada. O Streamlit atende à execução local. Na Vercel, [web/demo.js](web/demo.js) chama a [função Python](api/cafe.py), que executa as regras da padaria em SQLite na memória.
 
 Cada aba mantém as ações da sua sessão e as envia à função em cada alteração. O servidor valida e reaplica as ações sobre a base fictícia. Nenhum arquivo de banco do visitante é carregado. O limite é de 120 operações por sessão ou 128 KiB por requisição. Recarregue a página para começar novamente. Use apenas nomes e telefones fictícios.
 
-Depois de compilar a interface, execute `python exportar.py ../site-portfolio` com o caminho da cópia local do portfólio. O script atualiza os arquivos da demonstração em `public/padaria/`, `api/cafe.py` e no pacote `padaria/`. Revise as mudanças antes do commit.
+O projeto `cafeemfamilia` tem publicação independente. O arquivo [vercel.json](vercel.json) define o comando de build e o diretório de saída. Para publicar pela CLI, use `vercel link --project cafeemfamilia` na primeira configuração e `vercel deploy --prod` após validar as mudanças. O portfólio aponta para a demonstração e redireciona os antigos links de `/padaria/`.
 
 ### Créditos
 

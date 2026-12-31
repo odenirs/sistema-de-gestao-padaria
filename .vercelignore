@@ -11,7 +11,6 @@ node_modules/
 app.py
 requirements.txt
 Abrir padaria.cmd
-exportar.py
 docs/
 tests/
 dist/
